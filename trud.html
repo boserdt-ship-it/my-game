@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Викторина: Честный Труд - Честный Гражданин</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Общие стили и сброс */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        :root {
+            /* Цветовая схема */
+            --primary-color: #4361ee; /* Основной */
+            --secondary-color: #3a0ca3; /* Вторичный */
+            --accent-color: #f72585; /* Акцентный */
+            --text-light: #ffffff;
+            --text-dark: #333333;
+            --success-color: #4cc9f0;
+            --error-color: #ef233c;
+            --bg-color: #f8f9fa;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+        }
+
+        .quiz-container {
+            background-color: var(--text-light);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 700px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+        }
+
+        /* Адаптивность для мобильных устройств */
+        @media (max-width: 768px) {
+            .quiz-container {
+                margin-top: 20px;
+                margin-bottom: 20px;
+                padding: 20px;
+            }
+            .answer-btn {
+                padding: 10px 15px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Хедеры и текст */
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        /* Кнопки */
+        .btn {
+            background-color: var(--accent-color);
+            color: var(--text-light);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            background-color: #c71e6c; /* Темнее акцентный */
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Кнопки ответов */
+        .answer-btn {
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            border: 2px solid var(--primary-color);
+            padding: 15px;
+            text-align: left;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+
+        .answer-btn:disabled {
+            cursor: default;
+        }
+
+        /* Эффекты для правильного/неправильного ответа */
+        .answer-btn.correct {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            animation: pulse-correct 0.5s;
+        }
+
+        .answer-btn.wrong {
+            background-color: var(--error-color);
+            border-color: var(--error-color);
+            animation: shake 0.5s;
+        }
+
+        /* Анимации */
+        @keyframes pulse-correct {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        
+        @keyframes slide-in {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-card {
+            animation: slide-in 0.5s ease-out;
+        }
+
+        /* Индикаторы и прогресс */
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .score-info, .timer-info, .streak-info {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+        }
+        
+        .timer-info span {
+            color: var(--accent-color);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 15px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+            margin-bottom: 20px;
+            border: 1px solid var(--primary-color);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease-in-out;
+        }
+
+        .streak-counter {
+            color: var(--accent-color);
+        }
+
+        .multiplier-text {
+            color: var(--error-color);
+            font-size: 0.9rem;
+            margin-left: 5px;
+        }
+
+        .question-image-container {
+            margin: 15px auto;
+            max-width: 90%;
+            height: 200px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--secondary-color);
+        }
+        
+        .question-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* Заглушка, пока не добавлено реальное изображение */
+            color: var(--text-dark);
+            font-style: italic;
+            font-size: 0.9rem;
+            display: none; /* Скрыть, если нет изображения */
+        }
+
+        .question-image-placeholder {
+             /* Показать, если нет изображения */
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             width: 100%;
+             height: 100%;
+             color: var(--text-dark);
+             font-style: italic;
+             font-size: 0.9rem;
+        }
+
+        /* Стиль для Таблицы лидеров */
+        .leaderboard-list {
+            list-style: none;
+            text-align: left;
+            padding: 10px 0;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+
+        .leaderboard-item strong {
+            color: var(--accent-color);
+        }
+        
+        /* Скрытые по умолчанию экраны */
+        .screen {
+            display: none;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: block;
+        }
+        
+        /* Аудио-контроллер - скрываем, так как используем автовоспроизведение */
+        audio {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        
+        <audio id="background-music" loop>
+            <source src="" type="audio/mpeg">
+        </audio>
+        
+        <audio id="sound-correct">
+            </audio>
+        <audio id="sound-wrong">
+            </audio>
+        <audio id="sound-next">
+            </audio>
+
+        <section id="welcome-screen" class="screen active">
+            <h1>🏆 Викторина: Честный Труд - Честный Гражданин 🥇</h1>
+            <p><strong>Класс:</strong> 7</p>
+            <p><strong>Тема:</strong> «Честный труд-честный человек-честный гражданин»</p>
+            <p><strong>Цель:</strong> «Справедливость и ответственность - понятие единое!»</p>
+            
+            <hr style="margin: 20px 0; border-color: var(--primary-color);">
+
+            <h2>📜 Правила Игры</h2>
+            <ul>
+                <li style="text-align: left; margin-bottom: 10px;">🧠 <strong>10 вопросов</strong> средней сложности.</li>
+                <li style="text-align: left; margin-bottom: 10px;">⏱️ Общий лимит времени: <strong>15 минут</strong>.</li>
+                <li style="text-align: left; margin-bottom: 10px;">⭐ <strong>Система серий:</strong> за каждый правильный ответ подряд начисляется множитель очков (x1, x2, x3...).</li>
+                <li style="text-align: left; margin-bottom: 10px;">✅ <strong>Справедливость и Ответственность</strong> — ключ к успеху!</li>
+            </ul>
+            
+            <button class="btn" onclick="startGame()">Начать Викторину!</button>
+        </section>
+
+        <section id="game-screen" class="screen">
+            <div class="game-info">
+                <div class="score-info">Счет: <span id="current-score">0</span></div>
+                <div class="timer-info">Таймер: <span id="game-timer">15:00</span></div>
+                <div class="streak-info">Серия: <span id="streak-counter" class="streak-counter">0</span><span id="multiplier-text" class="multiplier-text"></span></div>
+            </div>
+
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            
+            <div id="question-card" class="question-card">
+                <h2 id="question-number">Вопрос 1/10</h2>
+                
+                <div class="question-image-container">
+                    <img id="question-image" class="question-image" src="" alt="Изображение к вопросу">
+                    <p id="image-placeholder" class="question-image-placeholder">🖼️ Место для изображения</p>
+                </div>
+
+                <p id="question-text" style="font-size: 1.3rem; font-weight: bold; margin-bottom: 25px;">Текст вопроса будет здесь.</p>
+                
+                <div id="answers-container">
+                    </div>
+            </div>
+        </section>
+
+        <section id="results-screen" class="screen">
+            <h2>🎉 Ваши Результаты 🎉</h2>
+            <p style="font-size: 1.5rem;">Итоговый Счет: <strong style="color: var(--accent-color);" id="final-score">0</strong></p>
+            <p>Правильных ответов: <span id="correct-count">0</span> из 10</p>
+            <p>Затрачено времени: <span id="time-spent"></span></p>
+
+            <hr style="margin: 20px 0; border-color: var(--secondary-color);">
+            
+            <h3>🏅 Таблица Лидеров (Локально)</h3>
+            <ul id="leaderboard" class="leaderboard-list">
+                </ul>
+
+            <button class="btn" onclick="restartGame()">Начать Снова</button>
+        </section>
+
+    </div>
+
+    <script>
+        // === ИГРОВОЙ КОНТЕНТ ===
+        const quizQuestions = [
+            {
+                id: 1,
+                image: 'img/q1.jpg', // Путь к изображению (заменить)
+                question: "Что из перечисленного является проявлением 'Честного труда'?",
+                answers: [
+                    { text: "Выполнять работу быстро, но с ошибками.", isCorrect: false },
+                    { text: "Делать свою работу качественно и в срок, без обмана.", isCorrect: true },
+                    { text: "Перекладывать свои обязанности на других.", isCorrect: false },
+                    { text: "Работать только тогда, когда за тобой наблюдают.", isCorrect: false }
+                ],
+                level: 1 // Легкий
+            },
+            {
+                id: 2,
+                image: 'img/q2.png',
+                question: "Какое понятие наиболее тесно связано с образовательной целью «Справедливость и ответственность - понятие единое!»?",
+                answers: [
+                    { text: "Безответственность", isCorrect: false },
+                    { text: "Лицемерие", isCorrect: false },
+                    { text: "Добросовестность", isCorrect: true },
+                    { text: "Эгоизм", isCorrect: false }
+                ],
+                level: 1
+            },
+            {
+                id: 3,
+                image: 'img/q3.jpg',
+                question: "Что означает быть 'Честным человеком' в контексте учебной деятельности?",
+                answers: [
+                    { text: "Всегда списывать домашние задания.", isCorrect: false },
+                    { text: "Признавать свои ошибки и не обманывать учителя/одноклассников.", isCorrect: true },
+                    { text: "Обсуждать недостатки других за их спиной.", isCorrect: false },
+                    { text: "Скрывать плохие оценки от родителей.", isCorrect: false }
+                ],
+                level: 2 // Средний
+            },
+            {
+                id: 4,
+                image: 'img/q4.png',
+                question: "Как 'Честный гражданин' проявляет свою ответственность перед обществом?",
+                answers: [
+                    { text: "Своевременной оплатой проезда в транспорте.", isCorrect: true },
+                    { text: "Игнорированием правил дорожного движения.", isCorrect: false },
+                    { text: "Нарушением общественного порядка.", isCorrect: false },
+                    { text: "Загрязнением окружающей среды.", isCorrect: false }
+                ],
+                level: 2
+            },
+            {
+                id: 5,
+                image: 'img/q5.jpg',
+                question: "Ситуация: Твой друг получил низкую оценку из-за несправедливого, по его мнению, решения учителя. Что будет проявлением справедливости и ответственности с твоей стороны?",
+                answers: [
+                    { text: "Подговорить класс объявить учителю бойкот.", isCorrect: false },
+                    { text: "Сказать, что он сам виноват, и отойти в сторону.", isCorrect: false },
+                    { text: "Помочь ему разобраться в ошибках и вежливо обсудить ситуацию с учителем.", isCorrect: true },
+                    { text: "Обвинить учителя в предвзятости перед всем классом.", isCorrect: false }
+                ],
+                level: 3 // Сложный
+            },
+            {
+                id: 6,
+                image: 'img/q6.png',
+                question: "Выбери пословицу, которая лучше всего отражает понятие 'Честный труд':",
+                answers: [
+                    { text: "Под лежачий камень вода не течет.", isCorrect: false },
+                    { text: "Без труда не вытащишь и рыбку из пруда.", isCorrect: false },
+                    { text: "Что посеешь, то и пожнешь.", isCorrect: true },
+                    { text: "Не все то золото, что блестит.", isCorrect: false }
+                ],
+                level: 2
+            },
+            {
+                id: 7,
+                image: 'img/q7.jpg',
+                question: "Ответственность — это...",
+                answers: [
+                    { text: "Обязанность отвечать за свои поступки и действия.", isCorrect: true },
+                    { text: "Возможность переложить вину на другого.", isCorrect: false },
+                    { text: "Привычка опаздывать и не выполнять обещания.", isCorrect: false },
+                    { text: "Умение красиво говорить, но ничего не делать.", isCorrect: false }
+                ],
+                level: 1
+            },
+            {
+                id: 8,
+                image: 'img/q8.png',
+                question: "Какой поступок демонстрирует честность и ответственность по отношению к общему школьному имуществу?",
+                answers: [
+                    { text: "Рисовать на партах, чтобы «украсить» их.", isCorrect: false },
+                    { text: "Сообщить о поломке школьного стула и предложить помощь в ремонте.", isCorrect: true },
+                    { text: "Спрятать сломанную вещь, чтобы никто не узнал.", isCorrect: false },
+                    { text: "Не обращать внимания на мусор в классе.", isCorrect: false }
+                ],
+                level: 2
+            },
+            {
+                id: 9,
+                image: 'img/q9.jpg',
+                question: "Что является основной чертой 'Честного гражданина' в демократическом обществе?",
+                answers: [
+                    { text: "Слепое подчинение любым правилам.", isCorrect: false },
+                    { text: "Активное участие в жизни страны, уважение законов и прав других.", isCorrect: true },
+                    { text: "Критика всего и всех без предложения решений.", isCorrect: false },
+                    { text: "Постоянное требование льгот и привилегий.", isCorrect: false }
+                ],
+                level: 3
+            },
+            {
+                id: 10,
+                image: 'img/q10.png',
+                question: "Как связаны Справедливость и Ответственность?",
+                answers: [
+                    { text: "Они полностью противоречат друг другу.", isCorrect: false },
+                    { text: "Справедливость требует ответственности за ее соблюдение.", isCorrect: true },
+                    { text: "Связи между ними нет, это разные понятия.", isCorrect: false },
+                    { text: "Ответственность важна только для слабых, справедливость – для сильных.", isCorrect: false }
+                ],
+                level: 3
+            }
+        ];
+
+        // === ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ И НАСТРОЙКИ ===
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswersCount = 0;
+        let streak = 0;
+        let timerInterval;
+        const TIME_LIMIT_MINUTES = 15;
+        const QUESTION_POINTS = 100;
+        const LEADERBOARD_SIZE = 5;
+
+        // Элементы DOM
+        const screens = {
+            welcome: document.getElementById('welcome-screen'),
+            game: document.getElementById('game-screen'),
+            results: document.getElementById('results-screen')
+        };
+        const elements = {
+            questionNumber: document.getElementById('question-number'),
+            questionText: document.getElementById('question-text'),
+            questionImage: document.getElementById('question-image'),
+            imagePlaceholder: document.getElementById('image-placeholder'),
+            answersContainer: document.getElementById('answers-container'),
+            currentScore: document.getElementById('current-score'),
+            gameTimer: document.getElementById('game-timer'),
+            progressBar: document.getElementById('progress-bar'),
+            streakCounter: document.getElementById('streak-counter'),
+            multiplierText: document.getElementById('multiplier-text'),
+            finalScore: document.getElementById('final-score'),
+            correctCount: document.getElementById('correct-count'),
+            timeSpent: document.getElementById('time-spent'),
+            leaderboard: document.getElementById('leaderboard'),
+            backgroundMusic: document.getElementById('background-music'),
+            soundCorrect: document.getElementById('sound-correct'),
+            soundWrong: document.getElementById('sound-wrong'),
+            soundNext: document.getElementById('sound-next')
+        };
+        
+        let startTime;
+
+        // === УПРАВЛЕНИЕ ЭКРАНАМИ ===
+        /**
+         * Переключает отображение экранов.
+         * @param {string} screenId - ID экрана, который нужно показать.
+         */
+        function showScreen(screenId) {
+            Object.values(screens).forEach(screen => {
+                screen.classList.remove('active');
+            });
+            screens[screenId].classList.add('active');
+        }
+
+        // === ЗВУКИ И МУЗЫКА ===
+        /**
+         * Воспроизводит загадочную фоновую музыку.
+         */
+        function playBackgroundMusic() {
+            if (elements.backgroundMusic.src) {
+                elements.backgroundMusic.volume = 0.3; // Тише
+                elements.backgroundMusic.play().catch(e => console.log('Music autoplay failed:', e));
+            }
+        }
+
+        /**
+         * Воспроизводит звуковой эффект.
+         * @param {string} type - 'correct', 'wrong', 'next'.
+         */
+        function playSound(type) {
+            const sound = elements[`sound${type.charAt(0).toUpperCase() + type.slice(1)}`];
+            if (sound.src) {
+                 sound.currentTime = 0; // Начать сначала, если уже играет
+                 sound.play().catch(e => console.log('Sound play failed:', e));
+            }
+        }
+
+        // === ЛОГИКА ИГРЫ ===
+
+        /**
+         * Инициализирует и начинает игру.
+         */
+        function startGame() {
+            // Сброс состояния
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswersCount = 0;
+            streak = 0;
+            clearInterval(timerInterval);
+            startTime = Date.now();
+            
+            elements.currentScore.textContent = score;
+            updateProgress();
+            updateStreak();
+            
+            showScreen('game');
+            startTimer();
+            loadQuestion();
+            playBackgroundMusic();
+        }
+        
+        /**
+         * Запускает таймер игры.
+         */
+        function startTimer() {
+            let timeLeft = TIME_LIMIT_MINUTES * 60; // Секунды
+            
+            function updateTimerDisplay() {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                elements.gameTimer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                if (timeLeft <= 30) {
+                    elements.gameTimer.parentElement.style.color = 'var(--error-color)';
+                } else {
+                     elements.gameTimer.parentElement.style.color = 'var(--text-dark)';
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    elements.gameTimer.textContent = '00:00';
+                    endGame(true); // Закончить игру по таймауту
+                } else {
+                    timeLeft--;
+                }
+            }
+
+            updateTimerDisplay();
+            timerInterval = setInterval(updateTimerDisplay, 1000);
+        }
+
+        /**
+         * Загружает текущий вопрос и варианты ответов.
+         */
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizQuestions.length) {
+                endGame(false);
+                return;
+            }
+            
+            const q = quizQuestions[currentQuestionIndex];
+            
+            // Обновление заголовков и текста
+            elements.questionNumber.textContent = `Вопрос ${currentQuestionIndex + 1}/${quizQuestions.length}`;
+            elements.questionText.textContent = q.question;
+            elements.answersContainer.innerHTML = ''; // Очистка предыдущих ответов
+            
+            // Обработка изображения
+            if (q.image) {
+                elements.questionImage.src = q.image;
+                elements.questionImage.style.display = 'block';
+                elements.imagePlaceholder.style.display = 'none';
+            } else {
+                elements.questionImage.src = '';
+                elements.questionImage.style.display = 'none';
+                elements.imagePlaceholder.style.display = 'flex';
+            }
+
+            // Создание кнопок ответов
+            q.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.classList.add('answer-btn');
+                button.textContent = answer.text;
+                button.dataset.index = index;
+                button.onclick = () => handleAnswerClick(button, answer.isCorrect);
+                elements.answersContainer.appendChild(button);
+            });
+            
+             // Плавная анимация вопроса
+            elements.questionCard.style.animation = 'none';
+            void elements.questionCard.offsetWidth; // Триггер рефлоу
+            elements.questionCard.style.animation = 'slide-in 0.5s ease-out';
+        }
+
+        /**
+         * Обрабатывает выбор ответа игроком.
+         * @param {HTMLElement} button - Нажатая кнопка.
+         * @param {boolean} isCorrect - Является ли ответ правильным.
+         */
+        function handleAnswerClick(button, isCorrect) {
+            // Отключить все кнопки после ответа
+            Array.from(elements.answersContainer.children).forEach(btn => btn.disabled = true);
+            
+            const allAnswers = quizQuestions[currentQuestionIndex].answers;
+            
+            // Подсветка правильного и неправильного
+            if (isCorrect) {
+                button.classList.add('correct');
+                processCorrectAnswer();
+            } else {
+                button.classList.add('wrong');
+                processWrongAnswer();
+                // Показать правильный ответ
+                const correctButton = Array.from(elements.answersContainer.children).find(
+                    (btn, index) => allAnswers[index].isCorrect
+                );
+                if (correctButton) {
+                    correctButton.classList.add('correct');
+                }
+            }
+            
+            // Переход к следующему вопросу через задержку
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadQuestion();
+                updateProgress();
+                playSound('next');
+            }, 1500);
+        }
+        
+        /**
+         * Обновляет счет и серию при правильном ответе.
+         */
+        function processCorrectAnswer() {
+            playSound('correct');
+            streak++;
+            correctAnswersCount++;
+            
+            // Расчет очков с множителем
+            const multiplier = Math.max(1, Math.floor((streak - 1) / 2) + 1); // x1, x2, x3...
+            const pointsGained = QUESTION_POINTS * multiplier;
+            score += pointsGained;
+            
+            // Отображение
+            elements.currentScore.textContent = score;
+            updateStreak();
+        }
+
+        /**
+         * Обнуляет серию при неправильном ответе.
+         */
+        function processWrongAnswer() {
+            playSound('wrong');
+            streak = 0;
+            updateStreak();
+        }
+        
+        /**
+         * Обновляет визуальный индикатор серии.
+         */
+        function updateStreak() {
+            elements.streakCounter.textContent = streak;
+            if (streak > 1) {
+                const multiplier = Math.max(1, Math.floor((streak - 1) / 2) + 1);
+                elements.multiplierText.textContent = ` (x${multiplier})`;
+            } else {
+                elements.multiplierText.textContent = '';
+            }
+        }
+
+        /**
+         * Обновляет индикатор прогресса.
+         */
+        function updateProgress() {
+            const percentage = (currentQuestionIndex / quizQuestions.length) * 100;
+            elements.progressBar.style.width = `${percentage}%`;
+        }
+        
+        /**
+         * Завершает игру и переключается на экран результатов.
+         * @param {boolean} isTimeout - Признак завершения по таймауту.
+         */
+        function endGame(isTimeout) {
+            clearInterval(timerInterval);
+            
+            const endTime = Date.now();
+            const totalTimeSeconds = Math.floor((endTime - startTime) / 1000);
+            
+            // Форматирование времени
+            const minutes = Math.floor(totalTimeSeconds / 60);
+            const seconds = totalTimeSeconds % 60;
+            const timeString = isTimeout ? 'Время вышло!' : `${minutes} мин ${seconds} сек`;
+
+            // Обновление экрана результатов
+            elements.finalScore.textContent = score;
+            elements.correctCount.textContent = correctAnswersCount;
+            elements.timeSpent.textContent = timeString;
+            
+            // Сохранение и отображение результата
+            saveScore(score);
+            displayLeaderboard();
+            
+            showScreen('results');
+        }
+
+        /**
+         * Перезапускает игру с начального экрана.
+         */
+        function restartGame() {
+            showScreen('welcome');
+            elements.backgroundMusic.pause();
+            elements.backgroundMusic.currentTime = 0;
+        }
+
+        // === LOCAL STORAGE И ТАБЛИЦА ЛИДЕРОВ ===
+        
+        /**
+         * Сохраняет текущий результат в локальное хранилище.
+         * @param {number} finalScore - Итоговый счет игрока.
+         */
+        function saveScore(finalScore) {
+            const playerName = prompt("Введите ваше имя для таблицы лидеров:") || "Аноним";
+            const newEntry = { score: finalScore, name: playerName, date: new Date().toLocaleString() };
+            
+            let leaderboard = JSON.parse(localStorage.getItem('quizLeaderboard')) || [];
+            
+            // Добавление и сортировка
+            leaderboard.push(newEntry);
+            leaderboard.sort((a, b) => b.score - a.score); // Сортировка по убыванию
+
+            // Обрезка до LEADERBOARD_SIZE
+            leaderboard = leaderboard.slice(0, LEADERBOARD_SIZE);
+            
+            localStorage.setItem('quizLeaderboard', JSON.stringify(leaderboard));
+        }
+
+        /**
+         * Отображает таблицу лидеров из локального хранилища.
+         */
+        function displayLeaderboard() {
+            const leaderboard = JSON.parse(localStorage.getItem('quizLeaderboard')) || [];
+            elements.leaderboard.innerHTML = '';
+            
+            if (leaderboard.length === 0) {
+                elements.leaderboard.innerHTML = '<p>Таблица лидеров пуста. Будь первым!</p>';
+                return;
+            }
+
+            leaderboard.forEach((entry, index) => {
+                const item = document.createElement('li');
+                item.classList.add('leaderboard-item');
+                item.innerHTML = `
+                    <span>${index + 1}. ${entry.name}</span>
+                    <strong>${entry.score} очков</strong>
+                `;
+                elements.leaderboard.appendChild(item);
+            });
+        }
+        
+        // Инициализация отображения таблицы лидеров при загрузке
+        document.addEventListener('DOMContentLoaded', displayLeaderboard);
+        
+        // Попытка запустить музыку при взаимодействии (для обхода ограничений браузеров)
+        document.addEventListener('click', () => {
+             playBackgroundMusic();
+        }, { once: true });
+
+    </script>
+</body>
+</html>
